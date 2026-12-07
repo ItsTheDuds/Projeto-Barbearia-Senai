@@ -1,0 +1,25 @@
+{% extends 'barbearia/base.html' %}
+
+{% block content %}
+<h2>Cadastro de Cliente</h2>
+<form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+        <label>Nome Completo:</label>
+        <input type="text" name="nome" required>
+    </div>
+    <div class="form-group">
+        <label>Telefone:</label>
+        <input type="text" name="telefone" required>
+    </div>
+    <div class="form-group">
+        <label>E-mail:</label>
+        <input type="email" name="email" required>
+    </div>
+    <div class="form-group">
+        <label>Senha:</label>
+        <input type="password" name="senha" required>
+    </div>
+    <button type="submit" class="btn">Criar Conta</button>
+</form>
+{% endblock %}

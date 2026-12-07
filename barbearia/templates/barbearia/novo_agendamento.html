@@ -1,0 +1,32 @@
+{% extends 'barbearia/base.html' %}
+
+{% block content %}
+<h2>Agendar Horário</h2>
+<form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+        <label>Escolha o Barbeiro:</label>
+        <select name="barbeiro" required>
+            {% for b in barbeiros %}
+                <option value="{{ b.id }}">{{ b.nome }} ({{ b.especialidade_principal }})</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Escolha o Serviço:</label>
+        <select name="servico" required>
+            {% for s in servicos %}
+                <option value="{{ s.id }}">{{ s.nome }} - R$ {{ s.valor_padrao }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Data e Hora:</label>
+        <input type="datetime-local" name="data_hora" required>
+    </div>
+
+    <button type="submit" class="btn btn-verde">Confirmar Agendamento</button>
+</form>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'barbearia/base.html' %}
+
+{% block content %}
+<h2>Agenda do Barbeiro: {{ barbeiro.nome }}</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Cliente</th>
+            <th>Serviço</th>
+            <th>Data e Hora</th>
+            <th>Status</th>
+            <th>Ação</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in agendamentos %}
+        <tr>
+            <td>{{ item.cliente.nome }} ({{ item.cliente.telefone }})</td>
+            <td>{{ item.servico.nome }}</td>
+            <td>{{ item.data_hora|date:"d/m/Y H:i" }}</td>
+            <td>{{ item.status }}</td>
+            <td>
+                {% if item.status == 'Agendado' %}
+                <form action="{% url 'concluir_agendamento' item.id %}" method="post">
+                    {% csrf_token %}
+                    <input type="text" name="observacoes" placeholder="Obs. do corte (opcional)" style="margin-bottom: 5px;">
+                    <button type="submit" class="btn btn-verde">Concluir</button>
+                </form>
+                {% else %}
+                    Finalizado
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">Nenhum cliente agendado.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
