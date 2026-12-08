@@ -1,110 +1,15 @@
-/* Reset básico para tirar margens padrão do navegador */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
-}
-
+/* Ajustes complementares sobre o Bootstrap 5 */
 body {
-    background-color: #f4f4f9;
-    color: #333;
+    min-height: 100vh;
 }
 
-/* Barra de navegação superior */
-.navbar {
-    background-color: #1e1e2f;
-    color: white;
-    padding: 15px 30px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.navbar-dark.bg-dark,
+.table-dark {
+    --bs-bg-opacity: 1;
+    background-color: #1e1e2f !important;
 }
 
-.navbar a, .btn-sair {
-    color: white;
-    text-decoration: none;
-    margin-left: 15px;
-    font-weight: bold;
-    background: none;
+.card {
     border: none;
-    cursor: pointer;
-    font-size: 15px;
-}
-
-/* Caixa central onde fica o conteúdo */
-.container {
-    max-width: 800px;
-    margin: 40px auto;
-    background: white;
-    padding: 25px;
-    border-radius: 8px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
-
-h2 {
-    margin-bottom: 20px;
-    color: #1e1e2f;
-}
-
-/* Estilização de formulários */
-.form-group {
-    margin-bottom: 15px;
-}
-
-label {
-    display: block;
-    margin-bottom: 5px;
-    font-weight: bold;
-}
-
-input, select {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-}
-
-/* Botões */
-.btn {
-    display: inline-block;
-    background-color: #1e1e2f;
-    color: white;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    text-decoration: none;
-    font-size: 14px;
-}
-
-.btn-verde {
-    background-color: #28a745;
-}
-
-/* Tabelas */
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-}
-
-th, td {
-    padding: 12px;
-    border: 1px solid #ddd;
-    text-align: left;
-}
-
-th {
-    background-color: #1e1e2f;
-    color: white;
-}
-
-/* Mensagens de alerta do Django */
-.alerta {
-    padding: 10px;
-    background-color: #ffeeba;
-    border: 1px solid #f5c6cb;
-    margin-bottom: 15px;
-    border-radius: 4px;
+    border-radius: 10px;
 }

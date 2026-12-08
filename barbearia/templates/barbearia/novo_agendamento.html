@@ -1,32 +1,42 @@
 {% extends 'barbearia/base.html' %}
 
 {% block content %}
-<h2>Agendar Horário</h2>
-<form method="post">
-    {% csrf_token %}
-    <div class="form-group">
-        <label>Escolha o Barbeiro:</label>
-        <select name="barbeiro" required>
-            {% for b in barbeiros %}
-                <option value="{{ b.id }}">{{ b.nome }} ({{ b.especialidade_principal }})</option>
-            {% endfor %}
-        </select>
-    </div>
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">{{ titulo }}</h2>
 
-    <div class="form-group">
-        <label>Escolha o Serviço:</label>
-        <select name="servico" required>
-            {% for s in servicos %}
-                <option value="{{ s.id }}">{{ s.nome }} - R$ {{ s.valor_padrao }}</option>
-            {% endfor %}
-        </select>
-    </div>
+                <form method="post" novalidate>
+                    {% csrf_token %}
 
-    <div class="form-group">
-        <label>Data e Hora:</label>
-        <input type="datetime-local" name="data_hora" required>
-    </div>
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {{ form.non_field_errors|striptags }}
+                        </div>
+                    {% endif %}
 
-    <button type="submit" class="btn btn-verde">Confirmar Agendamento</button>
-</form>
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label">
+                                {{ field.label }}
+                            </label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ field.errors|striptags }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">{{ texto_botao }}</button>
+                        <a href="{% url 'painel' %}" class="btn btn-outline-secondary">Voltar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

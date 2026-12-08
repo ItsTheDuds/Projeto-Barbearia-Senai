@@ -1,25 +1,44 @@
 {% extends 'barbearia/base.html' %}
 
 {% block content %}
-<h2>Cadastro de Cliente</h2>
-<form method="post">
-    {% csrf_token %}
-    <div class="form-group">
-        <label>Nome Completo:</label>
-        <input type="text" name="nome" required>
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">Cadastro de Cliente</h2>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label">
+                                {{ field.label }}
+                            </label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ field.errors|striptags }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-success w-100">Criar Conta</button>
+                </form>
+
+                <p class="text-center text-muted mt-3 mb-0">
+                    Já possui cadastro?
+                    <a href="{% url 'login' %}">Fazer login</a>
+                </p>
+            </div>
+        </div>
     </div>
-    <div class="form-group">
-        <label>Telefone:</label>
-        <input type="text" name="telefone" required>
-    </div>
-    <div class="form-group">
-        <label>E-mail:</label>
-        <input type="email" name="email" required>
-    </div>
-    <div class="form-group">
-        <label>Senha:</label>
-        <input type="password" name="senha" required>
-    </div>
-    <button type="submit" class="btn">Criar Conta</button>
-</form>
+</div>
 {% endblock %}
