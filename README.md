@@ -1,55 +1,56 @@
-```mermaid
 erDiagram
+    USER ||--o| CLIENTE : possui
+    USER ||--o| BARBEIRO : possui
+    BARBEIRO ||--o{ HORARIO : disponibiliza
+    HORARIO ||--o{ AGENDAMENTO : recebe
     CLIENTE ||--o{ AGENDAMENTO : faz
-    BARBEIRO ||--o{ AGENDAMENTO : realiza
-    BARBEIRO ||--o{ DISPONIBILIDADE : possui
     SERVICO ||--o{ AGENDAMENTO : compoe
-    AGENDAMENTO ||--o| HISTORICO : gera
+
+    USER {
+        int id PK
+        varchar username UK
+        varchar email
+        varchar password
+    }
 
     CLIENTE {
-        int id_cliente PK
+        int id PK
+        int usuario_id FK
         varchar nome
         varchar telefone
-        varchar email
+        varchar email UK
     }
 
     BARBEIRO {
-        int id_barbeiro PK
+        int id PK
+        int usuario_id FK
         varchar nome
         boolean ativo
         varchar especialidade_principal
     }
 
-    DISPONIBILIDADE {
-        int id_disponibilidade PK
-        int id_barbeiro FK
-        int dia_semana
-        time hora_inicio
-        time hora_fim
-    }
-
     SERVICO {
-        int id_servico PK
+        int id PK
         varchar nome
+        text descricao
         decimal valor_padrao
         int duracao_minutos
     }
 
-    AGENDAMENTO {
-        int id_agendamento PK
-        int id_cliente FK
-        int id_barbeiro FK
-        int id_servico FK
+    HORARIO {
+        int id PK
+        int barbeiro_id FK
         datetime data_hora
-        decimal valor
-        varchar status
+        boolean disponivel
     }
 
-    HISTORICO {
-        int id_historico PK
-        int id_agendamento FK
-        datetime data_conclusao
+    AGENDAMENTO {
+        int id PK
+        int cliente_id FK
+        int horario_id FK
+        int servico_id FK
+        decimal valor
+        varchar status
         text observacoes
-        int avaliacao
+        datetime data_conclusao
     }
-```
