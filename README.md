@@ -1,4 +1,4 @@
-erDiagram
+```erDiagram
     USER ||--o| CLIENTE : possui
     USER ||--o| BARBEIRO : possui
     BARBEIRO ||--o{ HORARIO : disponibiliza
@@ -54,3 +54,4 @@ erDiagram
         text observacoes
         datetime data_conclusao
     }
+```
