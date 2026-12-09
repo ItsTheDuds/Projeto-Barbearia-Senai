@@ -13,7 +13,7 @@
                     </div>
                 {% endif %}
 
-                <form method="post">
+                <form method="post" id="form-login">
                     {% csrf_token %}
                     <div class="mb-3">
                         <label for="id_username" class="form-label">Usuário</label>
@@ -35,7 +35,9 @@
                             required
                         >
                     </div>
-                    <button type="submit" class="btn btn-dark w-100">Entrar</button>
+                    <button type="submit" id="botao-entrar" class="btn btn-dark w-100">
+                        Entrar
+                    </button>
                 </form>
 
                 <p class="text-center text-muted mt-3 mb-0">
@@ -46,4 +48,21 @@
         </div>
     </div>
 </div>
+
+<script>
+    const formularioLogin = document.getElementById('form-login');
+    const botaoEntrar = document.getElementById('botao-entrar');
+
+    // O evento submit só ocorre depois que o navegador valida os campos.
+    formularioLogin.addEventListener('submit', function () {
+        botaoEntrar.disabled = true;
+        botaoEntrar.textContent = 'Entrando…';
+    });
+
+    // Restaura o botão se o navegador recuperar a página pelo histórico.
+    window.addEventListener('pageshow', function () {
+        botaoEntrar.disabled = false;
+        botaoEntrar.textContent = 'Entrar';
+    });
+</script>
 {% endblock %}

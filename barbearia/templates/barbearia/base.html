@@ -13,6 +13,7 @@
 </head>
 <body class="bg-light">
 
+    {# O menu muda conforme o usuário está autenticado ou visitante. #}
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
         <div class="container">
             <a class="navbar-brand fw-bold" href="{% url 'painel' %}">Barbearia SENAI</a>
@@ -75,6 +76,7 @@
             {% endfor %}
         {% endif %}
 
+        {# Cada página preenche este bloco com seu conteúdo. #}
         {% block content %}
         {% endblock %}
     </main>

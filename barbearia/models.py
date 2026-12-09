@@ -88,10 +88,14 @@ class Horario(models.Model):
 class Agendamento(models.Model):
     """Registra o agendamento de um cliente em um horário disponível."""
 
+    AGENDADO = 'Agendado'
+    CONCLUIDO = 'Concluido'
+    CANCELADO = 'Cancelado'
+
     STATUS_CHOICES = [
-        ('Agendado', 'Agendado'),
-        ('Concluido', 'Concluído'),
-        ('Cancelado', 'Cancelado'),
+        (AGENDADO, 'Agendado'),
+        (CONCLUIDO, 'Concluído'),
+        (CANCELADO, 'Cancelado'),
     ]
 
     cliente = models.ForeignKey(
@@ -99,6 +103,7 @@ class Agendamento(models.Model):
         on_delete=models.CASCADE,
         related_name='agendamentos',
     )
+    # Protege o histórico quando um horário ou serviço é excluído.
     horario = models.ForeignKey(
         Horario,
         on_delete=models.PROTECT,
@@ -113,7 +118,7 @@ class Agendamento(models.Model):
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
-        default='Agendado',
+        default=AGENDADO,
     )
     observacoes = models.TextField(blank=True, default='')
     data_conclusao = models.DateTimeField(blank=True, null=True)

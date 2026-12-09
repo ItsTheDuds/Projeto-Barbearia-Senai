@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -15,19 +16,21 @@ def cadastro_cliente(request):
         form = CadastroClienteForm(request.POST)
         if form.is_valid():
             dados = form.cleaned_data
-            user = User.objects.create_user(
-                username=dados['usuario'],
-                email=dados['email'],
-                password=dados['senha'],
-            )
-            Cliente.objects.create(
-                usuario=user,
-                nome=dados['nome'],
-                telefone=dados['telefone'],
-                email=dados['email'],
-            )
+            # O usuário e o perfil de cliente são gravados juntos.
+            with transaction.atomic():
+                usuario = User.objects.create_user(
+                    username=dados['usuario'],
+                    email=dados['email'],
+                    password=dados['senha'],
+                )
+                Cliente.objects.create(
+                    usuario=usuario,
+                    nome=dados['nome'],
+                    telefone=dados['telefone'],
+                    email=dados['email'],
+                )
 
-            login(request, user)
+            login(request, usuario)
             messages.success(request, 'Cadastro realizado com sucesso!')
             return redirect('painel')
     else:
@@ -39,13 +42,23 @@ def cadastro_cliente(request):
 @login_required
 def painel(request):
     """Exibe o painel do barbeiro ou do cliente com filtro por status."""
-    user = request.user
+    usuario = request.user
     status_filtro = request.GET.get('status', '')
-    status_validos = {'Agendado', 'Concluido', 'Cancelado'}
+    opcoes_status = [
+        ('', 'Todos'),
+        (Agendamento.AGENDADO, 'Agendados'),
+        (Agendamento.CONCLUIDO, 'Concluídos'),
+        (Agendamento.CANCELADO, 'Cancelados'),
+    ]
+    status_validos = dict(Agendamento.STATUS_CHOICES)
+    contexto_filtro = {
+        'status_filtro': status_filtro,
+        'opcoes_status': opcoes_status,
+    }
 
-    if hasattr(user, 'perfil_barbeiro'):
-        barbeiro = user.perfil_barbeiro
-        horarios = Horario.objects.filter(barbeiro=barbeiro).order_by('data_hora')
+    if hasattr(usuario, 'perfil_barbeiro'):
+        barbeiro = usuario.perfil_barbeiro
+        horarios = barbeiro.horarios.all()
         agendamentos = (
             Agendamento.objects.filter(horario__barbeiro=barbeiro)
             .select_related('cliente', 'servico', 'horario')
@@ -61,12 +74,12 @@ def painel(request):
                 'barbeiro': barbeiro,
                 'horarios': horarios,
                 'agendamentos': agendamentos,
-                'status_filtro': status_filtro,
+                **contexto_filtro,
             },
         )
 
-    if hasattr(user, 'perfil_cliente'):
-        cliente = user.perfil_cliente
+    if hasattr(usuario, 'perfil_cliente'):
+        cliente = usuario.perfil_cliente
         agendamentos = (
             Agendamento.objects.filter(cliente=cliente)
             .select_related('horario__barbeiro', 'servico')
@@ -81,12 +94,12 @@ def painel(request):
             {
                 'cliente': cliente,
                 'agendamentos': agendamentos,
-                'status_filtro': status_filtro,
+                **contexto_filtro,
             },
         )
 
-    if user.is_staff:
-        return redirect('/admin/')
+    if usuario.is_staff:
+        return redirect('admin:index')
 
     messages.warning(request, 'Seu usuário ainda não possui perfil vinculado.')
     return redirect('login')
@@ -106,7 +119,6 @@ def novo_horario(request):
         if form.is_valid():
             horario = form.save(commit=False)
             horario.barbeiro = barbeiro
-            horario.disponivel = True
             horario.save()
             messages.success(request, 'Horário adicionado à sua agenda!')
             return redirect('painel')
@@ -202,11 +214,11 @@ def novo_agendamento(request):
             agendamento = form.save(commit=False)
             agendamento.cliente = request.user.perfil_cliente
             agendamento.valor = agendamento.servico.valor_padrao
-            agendamento.status = 'Agendado'
-            agendamento.save()
-
-            agendamento.horario.disponivel = False
-            agendamento.horario.save()
+            # Grava o preço atual do serviço e reserva o horário na mesma operação.
+            with transaction.atomic():
+                agendamento.save()
+                agendamento.horario.disponivel = False
+                agendamento.horario.save(update_fields=['disponivel'])
 
             messages.success(request, 'Agendamento realizado com sucesso!')
             return redirect('painel')
@@ -220,7 +232,6 @@ def novo_agendamento(request):
             'form': form,
             'titulo': 'Agendar Horário',
             'texto_botao': 'Confirmar Agendamento',
-            'tem_horarios': form.fields['horario'].queryset.exists(),
         },
     )
 
@@ -238,7 +249,7 @@ def editar_agendamento(request, agendamento_id):
         cliente=request.user.perfil_cliente,
     )
 
-    if agendamento.status != 'Agendado':
+    if agendamento.status != Agendamento.AGENDADO:
         messages.error(request, 'Apenas agendamentos em aberto podem ser editados.')
         return redirect('painel')
 
@@ -249,13 +260,15 @@ def editar_agendamento(request, agendamento_id):
         if form.is_valid():
             agendamento = form.save(commit=False)
             agendamento.valor = agendamento.servico.valor_padrao
-            agendamento.save()
+            with transaction.atomic():
+                agendamento.save()
 
-            if agendamento.horario != horario_anterior:
-                horario_anterior.disponivel = True
-                horario_anterior.save()
-                agendamento.horario.disponivel = False
-                agendamento.horario.save()
+                # Alterar apenas o serviço mantém a reserva no horário atual.
+                if agendamento.horario != horario_anterior:
+                    horario_anterior.disponivel = True
+                    horario_anterior.save(update_fields=['disponivel'])
+                    agendamento.horario.disponivel = False
+                    agendamento.horario.save(update_fields=['disponivel'])
 
             messages.success(request, 'Agendamento atualizado com sucesso!')
             return redirect('painel')
@@ -269,7 +282,6 @@ def editar_agendamento(request, agendamento_id):
             'form': form,
             'titulo': 'Editar Agendamento',
             'texto_botao': 'Salvar Alterações',
-            'tem_horarios': form.fields['horario'].queryset.exists(),
         },
     )
 
@@ -287,16 +299,17 @@ def cancelar_agendamento(request, agendamento_id):
         cliente=request.user.perfil_cliente,
     )
 
-    if agendamento.status != 'Agendado':
+    if agendamento.status != Agendamento.AGENDADO:
         messages.error(request, 'Apenas agendamentos em aberto podem ser cancelados.')
         return redirect('painel')
 
     if request.method == 'POST':
-        agendamento.status = 'Cancelado'
-        agendamento.save()
-
-        agendamento.horario.disponivel = True
-        agendamento.horario.save()
+        # O cancelamento fica no histórico e o horário pode ser reservado de novo.
+        with transaction.atomic():
+            agendamento.status = Agendamento.CANCELADO
+            agendamento.save(update_fields=['status'])
+            agendamento.horario.disponivel = True
+            agendamento.horario.save(update_fields=['disponivel'])
 
         messages.success(request, 'Agendamento cancelado e horário liberado!')
 
@@ -317,10 +330,10 @@ def concluir_agendamento(request, agendamento_id):
     )
 
     if request.method == 'POST':
-        if agendamento.status != 'Agendado':
+        if agendamento.status != Agendamento.AGENDADO:
             messages.warning(request, 'Este agendamento já foi finalizado.')
         else:
-            agendamento.status = 'Concluido'
+            agendamento.status = Agendamento.CONCLUIDO
             agendamento.observacoes = request.POST.get('observacoes', '').strip()
             agendamento.data_conclusao = timezone.now()
             agendamento.save()

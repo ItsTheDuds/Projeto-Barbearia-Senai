@@ -10,19 +10,7 @@
                 <form method="post" novalidate>
                     {% csrf_token %}
 
-                    {% for field in form %}
-                        <div class="mb-3">
-                            <label for="{{ field.id_for_label }}" class="form-label">
-                                {{ field.label }}
-                            </label>
-                            {{ field }}
-                            {% if field.errors %}
-                                <div class="text-danger small mt-1">
-                                    {{ field.errors|striptags }}
-                                </div>
-                            {% endif %}
-                        </div>
-                    {% endfor %}
+                    {% include 'barbearia/campos_formulario.html' %}
 
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-success">{{ texto_botao }}</button>

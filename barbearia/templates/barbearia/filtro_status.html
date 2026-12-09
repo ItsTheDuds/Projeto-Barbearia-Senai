@@ -1,0 +1,11 @@
+{# O link selecionado acompanha o parâmetro status da URL. #}
+<div class="btn-group mb-3" role="group" aria-label="Filtrar por status">
+    {% for valor, rotulo in opcoes_status %}
+        <a
+            href="{% url 'painel' %}{% if valor %}?status={{ valor }}{% endif %}"
+            class="btn btn-sm {% if status_filtro == valor %}btn-dark{% else %}btn-outline-dark{% endif %}"
+        >
+            {{ rotulo }}
+        </a>
+    {% endfor %}
+</div>

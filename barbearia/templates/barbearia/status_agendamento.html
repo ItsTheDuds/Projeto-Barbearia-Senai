@@ -1,0 +1,8 @@
+{# Exibe o rótulo cadastrado no modelo e a cor de cada status. #}
+{% if item.status == 'Agendado' %}
+    <span class="badge bg-primary">{{ item.get_status_display }}</span>
+{% elif item.status == 'Concluido' %}
+    <span class="badge bg-success">{{ item.get_status_display }}</span>
+{% else %}
+    <span class="badge bg-secondary">{{ item.get_status_display }}</span>
+{% endif %}

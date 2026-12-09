@@ -35,7 +35,7 @@ class CadastroClienteForm(forms.Form):
 
     def clean_usuario(self):
         """Impede espaços e nomes de usuário duplicados."""
-        usuario = self.cleaned_data['usuario'].strip().lower()
+        usuario = self.cleaned_data['usuario'].lower()
         if ' ' in usuario:
             raise forms.ValidationError('O usuário não pode conter espaços.')
         if User.objects.filter(username=usuario).exists():
@@ -44,7 +44,7 @@ class CadastroClienteForm(forms.Form):
 
     def clean_email(self):
         """Impede o cadastro de dois clientes com o mesmo e-mail."""
-        email = self.cleaned_data['email'].strip().lower()
+        email = self.cleaned_data['email'].lower()
         if Cliente.objects.filter(email=email).exists():
             raise forms.ValidationError('Este e-mail já está cadastrado.')
         return email
@@ -70,6 +70,7 @@ class HorarioForm(forms.ModelForm):
         """Recebe o barbeiro autenticado para validar horários duplicados."""
         super().__init__(*args, **kwargs)
         self.barbeiro = barbeiro
+        # O navegador envia o valor do datetime-local neste formato.
         self.fields['data_hora'].input_formats = ('%Y-%m-%dT%H:%M',)
 
     def clean_data_hora(self):
@@ -81,6 +82,7 @@ class HorarioForm(forms.ModelForm):
                 data_hora=data_hora,
             )
             if self.instance.pk:
+                # Na edição, o horário atual não conta como duplicado.
                 duplicado = duplicado.exclude(pk=self.instance.pk)
             if duplicado.exists():
                 raise forms.ValidationError(
@@ -109,12 +111,12 @@ class AgendamentoForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         filtro = Q(disponivel=True, barbeiro__ativo=True)
         if self.instance.pk and self.instance.horario_id:
+            # O cliente pode trocar só o serviço e manter a própria reserva.
             filtro |= Q(pk=self.instance.horario_id)
 
         self.fields['horario'].queryset = (
             Horario.objects.filter(filtro)
             .select_related('barbeiro')
-            .order_by('data_hora')
         )
 
     def clean_horario(self):
